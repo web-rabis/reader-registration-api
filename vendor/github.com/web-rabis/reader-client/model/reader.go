@@ -280,5 +280,6 @@ func (r *ReaderRegistrationRequest) ToProto() *protobuf.ReaderRegistrationReques
 		Position:       r.Position,
 		WorkPhone:      r.WorkPhone,
 		AcademicDegree: r.AcademicDegree,
+		PhotoKey:       r.PhotoKey,
 	}
 }

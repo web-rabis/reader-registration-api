@@ -29,8 +29,13 @@ func ResizeImage(inputBase64 string, maxWidth, maxHeight int, mode ResizeMode, q
 		return nil, err
 	}
 
-	// Декодируем картинку
-	img, _, err := image.Decode(bytes.NewReader(data))
+	// Декодируем картинку. imaging.Decode (в отличие от стандартного
+	// image.Decode) с AutoOrientation читает EXIF-тег Orientation и
+	// поворачивает пиксели по нему - камеры телефонов пишут пиксели "как
+	// снял сенсор" и поворот хранят только в этом теге, который
+	// стандартный декодер игнорирует. Без этого результат (новый JPEG,
+	// перекодированный уже без EXIF) оставался перевёрнутым/повёрнутым.
+	img, err := imaging.Decode(bytes.NewReader(data), imaging.AutoOrientation(true))
 	if err != nil {
 		return nil, err
 	}
@@ -40,9 +45,14 @@ func ResizeImage(inputBase64 string, maxWidth, maxHeight int, mode ResizeMode, q
 	width := bounds.Dx()
 	height := bounds.Dy()
 
-	// Если картинка меньше — возвращаем как есть
+	// Если картинка меньше — всё равно перекодируем (а не возвращаем
+	// исходные байты как есть), чтобы применить поворот по EXIF выше.
 	if width <= maxWidth && height <= maxHeight {
-		return data, nil
+		var buf bytes.Buffer
+		if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: quality}); err != nil {
+			return nil, err
+		}
+		return buf.Bytes(), nil
 	}
 
 	// Уменьшаем

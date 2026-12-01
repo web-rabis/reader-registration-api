@@ -109,7 +109,7 @@ github.com/tinylib/msgp/msgp/setof
 # github.com/web-rabis/httperrors v0.0.0-20230828182436-93be23854738
 ## explicit; go 1.18
 github.com/web-rabis/httperrors
-# github.com/web-rabis/reader-client v0.1.0-beta1
+# github.com/web-rabis/reader-client v0.1.0-beta2
 ## explicit; go 1.26.0
 github.com/web-rabis/reader-client
 github.com/web-rabis/reader-client/client

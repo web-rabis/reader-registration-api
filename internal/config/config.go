@@ -33,8 +33,13 @@ type StorageConfig struct {
 	Endpoint  string `long:"storage-endpoint" env:"STORAGE_ENDPOINT" description:"MinIO/S3 endpoint (host:port, no scheme)" required:"false" default:"localhost:9000"`
 	AccessKey string `long:"storage-access-key" env:"STORAGE_ACCESS_KEY" description:"MinIO/S3 access key" required:"false" default:""`
 	SecretKey string `long:"storage-secret-key" env:"STORAGE_SECRET_KEY" description:"MinIO/S3 secret key" required:"false" default:""`
-	Bucket    string `long:"storage-bucket" env:"STORAGE_BUCKET" description:"MinIO/S3 bucket for reader photos" required:"false" default:"reader-photos"`
-	UseSSL    bool   `long:"storage-use-ssl" env:"STORAGE_USE_SSL" description:"use TLS for MinIO/S3 connection"`
+	// Bucket - фото заявок складываются сюда, а не сразу в постоянный
+	// reader-photos: заявка может быть отклонена/брошена не глядя, и
+	// reader-photos не должен засоряться фото незавершённых регистраций.
+	// При одобрении (см. reader-workstation-api) фото копируется отсюда в
+	// reader-photos тем же ключом.
+	Bucket string `long:"storage-bucket" env:"STORAGE_BUCKET" description:"MinIO/S3 bucket for pending registration photos" required:"false" default:"reader-photos-pending"`
+	UseSSL bool   `long:"storage-use-ssl" env:"STORAGE_USE_SSL" description:"use TLS for MinIO/S3 connection"`
 }
 
 func Parse(c interface{}) interface{} {
