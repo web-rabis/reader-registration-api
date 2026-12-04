@@ -92,13 +92,14 @@ func (res *Resource) registrationReader(w http.ResponseWriter, r *http.Request) 
 	// интерсептор, branch_id у заявок из этой формы начнёт проставляться
 	// без каких-либо изменений здесь.
 	ctx = readerclient.WithTenant(ctx, t.LibraryId, t.BranchId, 0)
-	ticketNumber, status, err := res.readerMan.ReaderRegistration(ctx, req, photoBytes)
+	ticketNumber, status, alreadyExists, err := res.readerMan.ReaderRegistration(ctx, req, photoBytes)
 	if err != nil {
 		_ = render.Render(w, r, httperrors.Internal(err))
 		return
 	}
 	render.JSON(w, r, dto.RegistrationReaderUserResponse{
-		TicketNumber: ticketNumber,
-		Status:       status,
+		TicketNumber:  ticketNumber,
+		Status:        status,
+		AlreadyExists: alreadyExists,
 	})
 }

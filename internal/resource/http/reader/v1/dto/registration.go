@@ -36,6 +36,12 @@ type RegistrationReaderUserRequest struct {
 type RegistrationReaderUserResponse struct {
 	TicketNumber int64  `json:"ticketNumber"`
 	Status       string `json:"status"` // "pending" | "active" | "rejected"
+	// AlreadyExists - true, если ticketNumber/status относятся к уже
+	// существовавшей записи (активный читатель или ранее поданная
+	// pending-заявка с тем же Iin), а не к только что созданной этим
+	// вызовом заявке - см. комментарий у reader-client/protobuf/reader.proto
+	// ReaderRegistrationResponse.
+	AlreadyExists bool `json:"alreadyExists"`
 }
 
 func (r *RegistrationReaderUserRequest) Validate() error {
